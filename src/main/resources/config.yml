@@ -18,7 +18,8 @@ wardrobe:
 # Training mode: takes players out of training mode when their access expired (rank or subscription ended).
 # Checked on join and every check-interval-seconds, only for players with the training_mode tag.
 training-mode:
-  enabled: true
+  # false = never take anyone out of training mode (training mode itself keeps working)
+  kick-expired-players: true
   # A player keeps training mode if they have ANY of these. LuckPerms gives everyone "group.<name>" for each group
   # they are in, including inherited ones (so mvp, helper etc. count as vip). Empty list = never kick anyone.
   access-permissions:

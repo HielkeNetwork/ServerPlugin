@@ -33,7 +33,7 @@ public final class TrainingModeGuard implements Listener {
     public void start() {
         stop();
         FileConfiguration config = Main.getInstance().getConfig();
-        if (!config.getBoolean("training-mode.enabled", true)) return;
+        if (!config.getBoolean("training-mode.kick-expired-players", true)) return;
         long interval = Math.max(5, config.getLong("training-mode.check-interval-seconds", 30)) * 20L;
         taskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(Main.getInstance(),
                 () -> Bukkit.getOnlinePlayers().forEach(this::check), interval, interval);
@@ -47,7 +47,7 @@ public final class TrainingModeGuard implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
-        if (!Main.getInstance().getConfig().getBoolean("training-mode.enabled", true)) return;
+        if (!Main.getInstance().getConfig().getBoolean("training-mode.kick-expired-players", true)) return;
         // Short delay so the map's own join logic and the player's tags/permissions are settled.
         long delay = Math.max(1, Main.getInstance().getConfig().getLong("training-mode.join-delay-ticks", 40));
         Bukkit.getScheduler().runTaskLater(Main.getInstance(), () -> {
