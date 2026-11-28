@@ -4,6 +4,7 @@ import dev.jorel.commandapi.CommandAPI;
 import io.github.hielkemaps.serverplugin.commands.*;
 import io.github.hielkemaps.serverplugin.events.CosmeticEquipGate;
 import io.github.hielkemaps.serverplugin.events.EventListener;
+import io.github.hielkemaps.serverplugin.trainingmode.TrainingModeGuard;
 import io.github.hielkemaps.serverplugin.wrapper.PlayerManager;
 import io.github.hielkemaps.serverplugin.wrapper.PlayerWrapper;
 import net.kyori.adventure.text.Component;
@@ -46,6 +47,7 @@ public class Main extends JavaPlugin {
 
     public static PlayerPointsAPI pointsAPI;
     public static LuckPerms luckPermsAPI;
+    private static final TrainingModeGuard trainingModeGuard = new TrainingModeGuard();
 
     public void onEnable() {
         this.saveDefaultConfig();
@@ -59,6 +61,7 @@ public class Main extends JavaPlugin {
         if (this.getServer().getPluginManager().getPlugin("HMCCosmetics") != null) {
             this.getServer().getPluginManager().registerEvents(new CosmeticEquipGate(), this);
         }
+        this.getServer().getPluginManager().registerEvents(trainingModeGuard, this);
 
         this.getServer().getScheduler().scheduleSyncRepeatingTask(instance, Main::tick, 1L, 1L);
         this.getServer().getScheduler().scheduleSyncRepeatingTask(instance, Main::tick_20, 1L, 20L);
@@ -98,6 +101,8 @@ public class Main extends JavaPlugin {
         else CommandAPI.unregister("wardrobe");
 
         Bukkit.getOnlinePlayers().forEach(CommandAPI::updateRequirements);
+
+        trainingModeGuard.start();
     }
 
     private static void tick() {

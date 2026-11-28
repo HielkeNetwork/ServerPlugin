@@ -14,3 +14,18 @@ wardrobe:
   equip-no-permission-message: "<red>Equipping cosmetics is for <gold>VIP</gold> and up! Get a rank at <aqua><click:open_url:'https://store.hielkemaps.com'><hover:show_text:'Click to visit!'>store.hielkemaps.com</hover></click></aqua>"
   console-commands:
     - "cosmetic menu hielkemaps_hats_1 %player_name%"
+
+# Training mode: takes players out of training mode when their access expired (rank or subscription ended).
+# Checked on join and every check-interval-seconds, only for players with the training_mode tag.
+training-mode:
+  enabled: true
+  # A player keeps training mode if they have ANY of these. LuckPerms gives everyone "group.<name>" for each group
+  # they are in, including inherited ones (so mvp, helper etc. count as vip). Empty list = never kick anyone.
+  access-permissions:
+    - "group.vip"
+    - "group.trainingmode"
+  # Datapack function that properly leaves training mode, run as the player.
+  leave-function: "trainingmode:leave"
+  check-interval-seconds: 30
+  join-delay-ticks: 40
+  expired-message: "<red>Your training mode access has expired, so you left training mode. Get it again at <aqua><click:open_url:'https://store.hielkemaps.com'><hover:show_text:'Click to visit!'>store.hielkemaps.com</hover></click></aqua>"

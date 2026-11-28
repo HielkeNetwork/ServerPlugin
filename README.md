@@ -46,6 +46,9 @@ Datapacks can control the plugin by adding tags to a player:
 | `training_mode` | Excludes the player from rewards. |
 | `inRace` | Blocks `/tpa`, `/tpaccept` and `/spectate`. |
 
+### Training mode expiry
+Training mode is just the `training_mode` scoreboard tag, and access is only checked by the Proxy when the command is used, so players used to stay in training mode after their rank or training-mode subscription expired. The plugin now checks every player with the tag shortly after they join and every 30 seconds. If they have none of the `training-mode.access-permissions` (default `group.vip` and `group.trainingmode`, which LuckPerms gives to members of those groups and of every group inheriting them) and are not OP, it runs `execute as <player> at @s run function trainingmode:leave` from the console and tells them their access expired. Players with access are never touched. If the tag is still there afterwards (the map has no such function), a warning is logged once.
+
 ### Gameplay protections
 - Farmland can't be trampled.
 - Sweet berry bushes, cave vines and flower pots can't be interacted with (except in Creative).
