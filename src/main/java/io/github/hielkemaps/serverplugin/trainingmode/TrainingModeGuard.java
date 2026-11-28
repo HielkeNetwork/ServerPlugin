@@ -22,6 +22,9 @@ import java.util.UUID;
  * {@code training_mode} scoreboard tag, which persists. So a player whose access expires stays in training mode
  * forever. This checks every player with the tag on join and every {@code check-interval-seconds}, and runs the
  * datapack's leave function for those who lack all {@code access-permissions}. Players with access are untouched.
+ * <p>
+ * With {@code enabled: false} training mode is off on this server: everyone with the tag (OPs too) is taken out,
+ * checked every second.
  */
 public final class TrainingModeGuard implements Listener {
     private static final String TAG = "training_mode";
@@ -33,8 +36,14 @@ public final class TrainingModeGuard implements Listener {
     public void start() {
         stop();
         FileConfiguration config = Main.getInstance().getConfig();
-        if (!config.getBoolean("training-mode.kick-expired-players", true)) return;
-        long interval = Math.max(5, config.getLong("training-mode.check-interval-seconds", 30)) * 20L;
+        long interval;
+        if (!config.getBoolean("training-mode.enabled", true)) {
+            interval = 20L; // disabled on this server: catch anyone entering it within a second
+        } else if (config.getBoolean("training-mode.kick-expired-players", true)) {
+            interval = Math.max(5, config.getLong("training-mode.check-interval-seconds", 30)) * 20L;
+        } else {
+            return;
+        }
         taskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(Main.getInstance(),
                 () -> Bukkit.getOnlinePlayers().forEach(this::check), interval, interval);
     }
@@ -47,7 +56,7 @@ public final class TrainingModeGuard implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
-        if (!Main.getInstance().getConfig().getBoolean("training-mode.kick-expired-players", true)) return;
+        if (taskId == -1) return; // nothing to check on this server
         // Short delay so the map's own join logic and the player's tags/permissions are settled.
         long delay = Math.max(1, Main.getInstance().getConfig().getLong("training-mode.join-delay-ticks", 40));
         Bukkit.getScheduler().runTaskLater(Main.getInstance(), () -> {
@@ -62,9 +71,10 @@ public final class TrainingModeGuard implements Listener {
 
     private void check(Player player) {
         if (!player.getScoreboardTags().contains(TAG)) return;
-        if (hasAccess(player)) return;
-
         FileConfiguration config = Main.getInstance().getConfig();
+        boolean disabled = !config.getBoolean("training-mode.enabled", true);
+        if (!disabled && (!config.getBoolean("training-mode.kick-expired-players", true) || hasAccess(player))) return;
+
         String function = config.getString("training-mode.leave-function", "trainingmode:leave");
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                 "execute as " + player.getUniqueId() + " at @s run function " + function);
@@ -77,8 +87,9 @@ public final class TrainingModeGuard implements Listener {
             return;
         }
 
-        Main.getInstance().getLogger().info("Took " + player.getName() + " out of training mode (no access anymore)");
-        String msg = config.getString("training-mode.expired-message", "");
+        Main.getInstance().getLogger().info("Took " + player.getName() + " out of training mode ("
+                + (disabled ? "disabled on this server" : "no access anymore") + ")");
+        String msg = config.getString(disabled ? "training-mode.disabled-message" : "training-mode.expired-message", "");
         if (!msg.isEmpty()) player.sendMessage(MiniMessage.miniMessage().deserialize(msg));
     }
 
