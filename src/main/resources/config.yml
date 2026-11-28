@@ -18,8 +18,13 @@ wardrobe:
 # Training mode: takes players out of training mode when their access expired (rank or subscription ended).
 # Checked on join and every check-interval-seconds, only for players with the training_mode tag.
 training-mode:
-  # false = training mode is off on this server: everyone in it (also staff/OP) is taken out right away.
+  # false = training mode is off on this server: the commands below are refused before they run (for everyone,
+  # also staff/OP), and anyone still in training mode is taken out right away.
   enabled: true
+  # Commands that turn training mode on. Also matches anything typed after them, and "minecraft:" prefixes.
+  blocked-commands:
+    - "training_mode"
+    - "trigger training_mode"
   # false = never take anyone out of training mode (training mode itself keeps working)
   kick-expired-players: true
   # A player keeps training mode if they have ANY of these. LuckPerms gives everyone "group.<name>" for each group
@@ -31,5 +36,5 @@ training-mode:
   leave-function: "trainingmode:leave"
   check-interval-seconds: 30
   join-delay-ticks: 40
-  disabled-message: "<red>Training mode is not available on this server, so you left training mode."
+  disabled-message: "<red>Training mode is not available on this server."
   expired-message: "<red>Your training mode access has expired, so you left training mode. Get it again at <aqua><click:open_url:'https://store.hielkemaps.com'><hover:show_text:'Click to visit!'>store.hielkemaps.com</hover></click></aqua>"

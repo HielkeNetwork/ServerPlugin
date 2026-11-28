@@ -6,12 +6,15 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,8 +26,8 @@ import java.util.UUID;
  * forever. This checks every player with the tag on join and every {@code check-interval-seconds}, and runs the
  * datapack's leave function for those who lack all {@code access-permissions}. Players with access are untouched.
  * <p>
- * With {@code enabled: false} training mode is off on this server: everyone with the tag (OPs too) is taken out,
- * checked every second.
+ * With {@code enabled: false} training mode is off on this server: the {@code blocked-commands} that turn it on are
+ * refused before they run, and anyone who still has the tag (OPs too) is taken out, checked every second.
  */
 public final class TrainingModeGuard implements Listener {
     private static final String TAG = "training_mode";
@@ -62,6 +65,32 @@ public final class TrainingModeGuard implements Listener {
         Bukkit.getScheduler().runTaskLater(Main.getInstance(), () -> {
             if (player.isOnline()) check(player);
         }, delay);
+    }
+
+    /** With training mode disabled, refuse the commands that turn it on, so its in-game commands never run. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onCommand(PlayerCommandPreprocessEvent e) {
+        FileConfiguration config = Main.getInstance().getConfig();
+        if (config.getBoolean("training-mode.enabled", true)) return;
+
+        String cmd = e.getMessage().trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+        if (cmd.startsWith("/")) cmd = cmd.substring(1);
+        int space = cmd.indexOf(' ');
+        String label = space == -1 ? cmd : cmd.substring(0, space);
+        int colon = label.indexOf(':');
+        if (colon != -1) cmd = cmd.substring(colon + 1); // minecraft:trigger -> trigger
+
+        for (String blocked : config.getStringList("training-mode.blocked-commands")) {
+            String b = blocked.trim().toLowerCase(Locale.ROOT);
+            if (b.startsWith("/")) b = b.substring(1);
+            if (b.isEmpty()) continue;
+            if (cmd.equals(b) || cmd.startsWith(b + " ")) {
+                e.setCancelled(true);
+                String msg = config.getString("training-mode.disabled-message", "");
+                if (!msg.isEmpty()) e.getPlayer().sendMessage(MiniMessage.miniMessage().deserialize(msg));
+                return;
+            }
+        }
     }
 
     @EventHandler
