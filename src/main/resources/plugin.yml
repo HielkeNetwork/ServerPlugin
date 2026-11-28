@@ -1,6 +1,6 @@
 name: ServerPlugin
 main: io.github.hielkemaps.serverplugin.Main
-version: 1.4.0
+version: 1.4.1
 author: Hielke
 api-version: '1.21'
 depend: [CommandAPI,PlayerPoints,LuckPerms]
